@@ -1,0 +1,20 @@
+{
+  "name": "Cornice Digitale",
+  "short_name": "Cornice",
+  "description": "La tua cornice digitale personale",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17131a",
+  "theme_color": "#201a24",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
