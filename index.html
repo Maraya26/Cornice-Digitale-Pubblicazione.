@@ -59,7 +59,8 @@
         <label>Colore dell'orologio<input type="color" id="clockColor" value="#f7eee1"></label>
         <label>Durata di ogni fotografia<select id="duration"><option value="3">3 secondi</option><option value="5" selected>5 secondi</option><option value="8">8 secondi</option><option value="12">12 secondi</option><option value="20">20 secondi</option></select></label>
       </div>
-      <p class="hint" id="status">Le tue preferenze vengono salvate su questo dispositivo. Per ascoltare la musica, avviala con il pulsante dedicato.</p>
+      <div class="toolbar" style="margin:18px 0 0"><button class="btn primary" id="saveButton" type="button">✓ Salva le mie scelte</button></div>
+      <p class="hint" id="status" role="status" aria-live="polite">Salva le tue scelte su questo dispositivo. Per ascoltare la musica, avviala con il pulsante dedicato.</p>
     </section>
   </main>
 </div>
@@ -88,7 +89,8 @@
   function applyClock(){const type=$('clockType').value;$('digitalClock').style.display=['digital','both'].includes(type)?'block':'none';$('analog').style.display=['analog','both'].includes(type)?'block':'none';if(type==='off'){$('digitalClock').style.display='none';$('analog').style.display='none'}$('dateText').style.display=$('calendarFormat').value==='off'?'none':'block';$('digitalClock').style.color=$('clockColor').value}
   ['clockType','timeFormat','calendarFormat','clockColor'].forEach(id=>$(id).onchange=()=>{applyClock();saveSettings()});
   $('duration').onchange=()=>{saveSettings();if(playing)start()};
-  function saveSettings(){const s={clockType:$('clockType').value,timeFormat:$('timeFormat').value,calendarFormat:$('calendarFormat').value,clockColor:$('clockColor').value,duration:$('duration').value};localStorage.setItem('cornice-settings',JSON.stringify(s))}
+  function saveSettings(){const s={clockType:$('clockType').value,timeFormat:$('timeFormat').value,calendarFormat:$('calendarFormat').value,clockColor:$('clockColor').value,duration:$('duration').value};localStorage.setItem('cornice-settings',JSON.stringify(s));return s}
+  $('saveButton').onclick=()=>{saveSettings();$('status').textContent='✓ Le tue scelte sono state salvate su questo dispositivo.';};
   function loadSettings(){try{const s=JSON.parse(localStorage.getItem('cornice-settings')||'{}');Object.keys(s).forEach(k=>{if($(k))$(k).value=s[k]})}catch{}}
   $('settingsToggle').onclick=()=>{const hidden=$('settings').classList.toggle('hide');$('settingsToggle').setAttribute('aria-expanded',String(!hidden))};
   async function restore(){loadSettings();applyClock();const saved=await readMedia('photos');if(saved?.length){photos=saved;showPhoto();$('status').textContent=photos.length+' fotografie ripristinate.'}}
