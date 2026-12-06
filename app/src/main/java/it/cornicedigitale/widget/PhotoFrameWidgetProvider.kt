@@ -18,7 +18,7 @@ class PhotoFrameWidgetProvider : AppWidgetProvider() {
         fun updateWidget(context: Context, manager: AppWidgetManager, id: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_photo_frame)
             val uri = context.getSharedPreferences("widget_photos", Context.MODE_PRIVATE)
-                .getString("photo_$id", null)
+                .getString("photo_$id", null) ?: context.getSharedPreferences("widget_photos", Context.MODE_PRIVATE).getString("photo_default", null)
             if (uri != null) views.setImageViewUri(R.id.frame_photo, Uri.parse(uri))
             val date = SimpleDateFormat("EEEE d MMMM yyyy", Locale.ITALIAN).format(Date())
             views.setTextViewText(R.id.frame_date, date.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ITALIAN) else it.toString() })
