@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#201a24">
+  <meta name="description" content="La tua cornice digitale personale: fotografie, musica, orologio e calendario.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Cornice Digitale</title>
+  <style>
+    :root{color-scheme:dark;--bg:#17131a;--panel:#28212c;--gold:#d8b77c;--cream:#f7eee1;--muted:#b9aeb9}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top,#392b3b 0,#17131a 62%);color:var(--cream);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+    button,input,select{font:inherit} button{cursor:pointer}
+    .app{max-width:1100px;margin:auto;padding:20px 18px 48px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .brand{font-size:clamp(23px,5vw,34px);letter-spacing:.04em}.brand span{color:var(--gold)}
+    .tag{font:12px system-ui;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
+    .stage{position:relative;min-height:clamp(360px,65vh,680px);border:1px solid #8e765d;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#382c3b,#211c27);box-shadow:0 24px 70px #0008;display:grid;place-items:center}
+    .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;background:#100e13}
+    .empty{text-align:center;padding:35px;z-index:1}.empty .heart{font-size:48px;color:var(--gold)}.empty h1{font-size:clamp(27px,6vw,46px);font-weight:400;margin:12px 0}.empty p{font:14px/1.6 system-ui;color:var(--muted);max-width:440px}
+    .overlay{position:absolute;inset:auto 0 0;padding:24px;display:flex;align-items:end;justify-content:space-between;gap:18px;background:linear-gradient(transparent,#100d14b8);pointer-events:none}
+    .clock{font:clamp(28px,6vw,52px) system-ui;font-weight:300;letter-spacing:.04em;text-shadow:0 2px 14px #000}.date{font:14px system-ui;color:#f2dfc4;margin-top:4px;text-transform:capitalize}
+    .analog{width:110px;height:110px;border:2px solid var(--gold);border-radius:50%;position:relative;display:none;box-shadow:0 0 20px #0006}.analog:after{content:'';position:absolute;width:7px;height:7px;background:var(--gold);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+    .hand{position:absolute;left:50%;bottom:50%;transform-origin:bottom;background:var(--cream);border-radius:4px}.hour{width:4px;height:27px}.minute{width:2px;height:39px;background:var(--gold)}.second{width:1px;height:43px;background:#d77d79}
+    .toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0}
+    .btn{border:1px solid #78634f;background:#302733;color:var(--cream);padding:11px 16px;border-radius:999px;font:13px system-ui;transition:.2s}.btn:hover{border-color:var(--gold);background:#403342}.btn.primary{background:var(--gold);color:#241b21;border-color:var(--gold);font-weight:650}
+    .settings{background:#241e29d9;border:1px solid #514252;border-radius:18px;padding:20px;margin-top:14px}
+    .settings h2{font-size:20px;font-weight:400;margin:0 0 16px;color:var(--gold)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+    label{display:grid;gap:7px;font:12px system-ui;color:var(--muted)}input[type=file],select,input[type=color]{width:100%;min-height:40px;border:1px solid #665666;border-radius:9px;background:#19151e;color:var(--cream);padding:8px}
+    input[type=color]{padding:4px;height:40px} .hint{font:12px system-ui;color:var(--muted);margin:14px 0 0}
+    .hide{display:none!important}
+    @media(max-width:560px){.app{padding:14px 12px 32px}.stage{min-height:62vh;border-radius:16px}.overlay{padding:16px}.analog{width:82px;height:82px}.hour{height:20px}.minute{height:29px}.second{height:32px}.btn{padding:10px 13px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div><div class="brand">Cornice <span>Digitale</span></div><div class="tag">I tuoi ricordi, ogni giorno</div></div><button class="btn" id="settingsToggle" aria-expanded="true">Impostazioni</button></header>
+  <main>
+    <section class="stage" aria-label="Cornice fotografica">
+      <img class="photo" id="photo" alt="La tua fotografia">
+      <div class="empty" id="empty"><div class="heart">♡</div><h1>Un posto speciale per i tuoi ricordi</h1><p>Seleziona le tue fotografie dalla galleria e trasformale in una presentazione elegante, accompagnata dalla musica che ami.</p><button class="btn primary" id="choosePhotos">Scegli le fotografie</button></div>
+      <div class="overlay"><div><div class="clock" id="digitalClock">--:--</div><div class="date" id="dateText"></div></div><div class="analog" id="analog"><i class="hand hour" id="hourHand"></i><i class="hand minute" id="minuteHand"></i><i class="hand second" id="secondHand"></i></div></div>
+    </section>
+    <div class="toolbar">
+      <button class="btn" id="previous">← Precedente</button><button class="btn primary" id="play">▶ Avvia presentazione</button><button class="btn" id="next">Successiva →</button>
+    </div>
+    <div class="toolbar"><button class="btn" id="musicButton">♫ Scegli la tua musica</button><button class="btn" id="musicToggle">▶ Riproduci musica</button></div>
+    <audio id="audio" loop></audio>
+    <section class="settings" id="settings">
+      <h2>Personalizza la tua cornice</h2>
+      <div class="grid">
+        <label>Fotografie dalla galleria<input type="file" id="photoFiles" accept="image/*" multiple></label>
+        <label>Musica dal tuo telefono<input type="file" id="musicFile" accept="audio/*"></label>
+        <label>Tipo di orologio<select id="clockType"><option value="digital">Digitale</option><option value="analog">Analogico</option><option value="both">Entrambi</option><option value="off">Nascosto</option></select></label>
+        <label>Formato orario<select id="timeFormat"><option value="24">24 ore</option><option value="12">12 ore</option></select></label>
+        <label>Visualizzazione calendario<select id="calendarFormat"><option value="full">Giorno, mese e anno</option><option value="short">Giorno e mese</option><option value="off">Nascosto</option></select></label>
+        <label>Colore dell'orologio<input type="color" id="clockColor" value="#f7eee1"></label>
+        <label>Durata di ogni fotografia<select id="duration"><option value="3">3 secondi</option><option value="5" selected>5 secondi</option><option value="8">8 secondi</option><option value="12">12 secondi</option><option value="20">20 secondi</option></select></label>
+      </div>
+      <p class="hint" id="status">Le tue preferenze vengono salvate su questo dispositivo. Per ascoltare la musica, avviala con il pulsante dedicato.</p>
+    </section>
+  </main>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let photos=[], index=0, timer=null, playing=false, audioUrl=null, currentPhotoUrl=null;
+  const dbOpen = () => new Promise((resolve,reject) => {
+    const req=indexedDB.open('cornice-digitale',1);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('media'))db.createObjectStore('media')};
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+  async function saveMedia(key,value){try{const db=await dbOpen();await new Promise((res,rej)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').put(value,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}catch(e){$('status').textContent='Impossibile salvare i file in modo permanente su questo browser.'}}
+  async function readMedia(key){try{const db=await dbOpen();const value=await new Promise((res,rej)=>{const r=db.transaction('media').objectStore('media').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});db.close();return value}catch{return null}}
+  function showPhoto(){if(!photos.length){$('photo').style.display='none';$('empty').classList.remove('hide');return}if(currentPhotoUrl)URL.revokeObjectURL(currentPhotoUrl);currentPhotoUrl=URL.createObjectURL(photos[index]);$('photo').src=currentPhotoUrl;$('photo').style.display='block';$('empty').classList.add('hide')}
+  function stop(){clearInterval(timer);timer=null;playing=false;$('play').textContent='▶ Avvia presentazione'}
+  function start(){if(photos.length<2)return;stop();playing=true;$('play').textContent='Ⅱ Pausa';timer=setInterval(()=>{index=(index+1)%photos.length;showPhoto()},Number($('duration').value)*1000)}
+  function move(n){if(!photos.length)return;index=(index+n+photos.length)%photos.length;showPhoto()}
+  $('choosePhotos').onclick=()=>$('photoFiles').click();
+  $('photoFiles').onchange=async e=>{const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;photos=files;index=0;showPhoto();await saveMedia('photos',photos);$('status').textContent=photos.length+' fotografie caricate e salvate su questo dispositivo.';if(playing)start()};
+  $('previous').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('play').onclick=()=>playing?stop():start();
+  $('musicButton').onclick=()=>$('musicFile').click();
+  $('musicFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);$('audio').src=audioUrl;await saveMedia('music',f);$('status').textContent='Musica caricata. Premi “Riproduci musica” per ascoltarla.'};
+  $('musicToggle').onclick=async()=>{const a=$('audio');if(!a.src){const saved=await readMedia('music');if(saved){audioUrl=URL.createObjectURL(saved);a.src=audioUrl}else{$('musicFile').click();return}}if(a.paused){try{await a.play();$('musicToggle').textContent='Ⅱ Pausa musica'}catch{$('status').textContent='Tocca di nuovo per avviare la musica.'}}else{a.pause();$('musicToggle').textContent='▶ Riproduci musica'}};
+  function updateClock(){const d=new Date(),format=$('timeFormat').value;const time=new Intl.DateTimeFormat('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:format==='12'}).format(d);$('digitalClock').textContent=time;const opts=$('calendarFormat').value;$('dateText').textContent=opts==='off'?'':new Intl.DateTimeFormat('it-IT',opts==='short'?{day:'numeric',month:'long'}:{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);$('hourHand').style.transform='translateX(-50%) rotate('+(d.getHours()%12*30+d.getMinutes()*.5)+'deg)';$('minuteHand').style.transform='translateX(-50%) rotate('+(d.getMinutes()*6+d.getSeconds()*.1)+'deg)';$('secondHand').style.transform='translateX(-50%) rotate('+(d.getSeconds()*6)+'deg)'}
+  function applyClock(){const type=$('clockType').value;$('digitalClock').style.display=['digital','both'].includes(type)?'block':'none';$('analog').style.display=['analog','both'].includes(type)?'block':'none';if(type==='off'){$('digitalClock').style.display='none';$('analog').style.display='none'}$('dateText').style.display=$('calendarFormat').value==='off'?'none':'block';$('digitalClock').style.color=$('clockColor').value}
+  ['clockType','timeFormat','calendarFormat','clockColor'].forEach(id=>$(id).onchange=()=>{applyClock();saveSettings()});
+  $('duration').onchange=()=>{saveSettings();if(playing)start()};
+  function saveSettings(){const s={clockType:$('clockType').value,timeFormat:$('timeFormat').value,calendarFormat:$('calendarFormat').value,clockColor:$('clockColor').value,duration:$('duration').value};localStorage.setItem('cornice-settings',JSON.stringify(s))}
+  function loadSettings(){try{const s=JSON.parse(localStorage.getItem('cornice-settings')||'{}');Object.keys(s).forEach(k=>{if($(k))$(k).value=s[k]})}catch{}}
+  $('settingsToggle').onclick=()=>{const hidden=$('settings').classList.toggle('hide');$('settingsToggle').setAttribute('aria-expanded',String(!hidden))};
+  async function restore(){loadSettings();applyClock();const saved=await readMedia('photos');if(saved?.length){photos=saved;showPhoto();$('status').textContent=photos.length+' fotografie ripristinate.'}}
+  restore();updateClock();setInterval(updateClock,1000);
+  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
