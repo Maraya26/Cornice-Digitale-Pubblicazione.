@@ -1,0 +1,38 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#201A24"
+    android:padding="8dp">
+    <ImageView
+        android:id="@+id/frame_photo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:contentDescription="Fotografia della cornice"
+        android:src="@android:drawable/ic_menu_gallery" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="10dp"
+        android:background="#B0201A24">
+        <TextClock
+            android:id="@+id/frame_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="h:mm"
+            android:format24Hour="HH:mm"
+            android:textColor="#F5DFA8"
+            android:textSize="26sp"
+            android:fontFamily="sans" />
+        <TextView
+            android:id="@+id/frame_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:text="La tua data" />
+    </LinearLayout>
+</FrameLayout>
