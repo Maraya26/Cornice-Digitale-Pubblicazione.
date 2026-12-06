@@ -1,0 +1,12 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp"
+    android:minHeight="180dp"
+    android:minResizeWidth="120dp"
+    android:minResizeHeight="120dp"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_photo_frame"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:configure="it.cornicedigitale.widget.ConfigureWidgetActivity"
+    android:description="@string/widget_description"
+    android:previewLayout="@layout/widget_photo_frame" />
