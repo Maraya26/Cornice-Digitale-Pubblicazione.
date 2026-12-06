@@ -1,13 +1,13 @@
 package it.cornicedigitale.widget
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 
-class ConfigureWidgetActivity : Activity() {
+class ConfigureWidgetActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
